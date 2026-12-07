@@ -124,7 +124,7 @@ svg{display:block;width:19px;height:19px;flex:none}
 .brand small{margin-top:3px;font-size:.8rem;color:var(--muted);font-weight:650}
 .brand-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid #c9dac3;border-radius:13px;overflow:hidden;isolation:isolate;background:linear-gradient(145deg,#f1f7e9,#d9e8cc)}
 .brand-icon img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.12);mix-blend-mode:multiply}
-[data-theme=dark] .brand-icon{border-color:#a87450;background:linear-gradient(145deg,#f8d5ab,#d8a778)}
+:is([data-theme=dark],[data-theme=black]) .brand-icon{border-color:#a87450;background:linear-gradient(145deg,#f8d5ab,#d8a778)}
 .source-link,.data-card a{display:inline-flex;align-items:center;gap:7px;font-weight:750;color:var(--green);font-size:.875rem}
 .source-link{border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#fff;white-space:nowrap}
 .source-link svg,.data-card a svg{width:15px;height:15px}
@@ -220,7 +220,7 @@ body{padding-bottom:var(--tg-content-safe-area-inset-bottom,0px)}
 .theme-toggle:hover{background:#ebf4df}
 @media(max-width:380px){.source-link span{display:none}.source-link{display:grid;place-items:center;width:42px;height:42px;padding:0}}
 
-:root[data-theme=dark]{
+:root:is([data-theme=dark],[data-theme=black]){
   color-scheme:dark;
   --ink:#fffaf4;
   --muted:#ccc0b6;
@@ -234,39 +234,39 @@ body{padding-bottom:var(--tg-content-safe-area-inset-bottom,0px)}
   --warm-hover:#422c20;
   --focus:#efb37c;
 }
-[data-theme=dark] .top{background:#19130f}
-[data-theme=dark] :is(.source-link,.icon-button,.today-button,.day,.lesson,.side-card,.message),
-[data-theme=dark] #group-options,
-[data-theme=dark] .views button[aria-pressed=true]{
+:is([data-theme=dark],[data-theme=black]) .top{background:#19130f}
+:is([data-theme=dark],[data-theme=black]) :is(.source-link,.icon-button,.today-button,.day,.lesson,.side-card,.message),
+:is([data-theme=dark],[data-theme=black]) #group-options,
+:is([data-theme=dark],[data-theme=black]) .views button[aria-pressed=true]{
   background:var(--surface);
 }
-[data-theme=dark] :is(.source-link,.data-card a):hover{color:var(--ink)}
-[data-theme=dark] :is(.theme-toggle,.icon-button,.today-button,.day):hover,
-[data-theme=dark] #group-options li:hover,
-[data-theme=dark] #group-options [aria-selected=true]{background:var(--warm-hover);color:var(--ink)}
-[data-theme=dark] :is(button,a,input):focus-visible,
-[data-theme=dark] .group-picker:focus-within{outline-color:var(--focus)}
-[data-theme=dark] .hero{background:radial-gradient(ellipse at 86% 38%,#65402a,#241710 64%);color:#fffaf4}
-[data-theme=dark] .hero::before{
+:is([data-theme=dark],[data-theme=black]) :is(.source-link,.data-card a):hover{color:var(--ink)}
+:is([data-theme=dark],[data-theme=black]) :is(.theme-toggle,.icon-button,.today-button,.day):hover,
+:is([data-theme=dark],[data-theme=black]) #group-options li:hover,
+:is([data-theme=dark],[data-theme=black]) #group-options [aria-selected=true]{background:var(--warm-hover);color:var(--ink)}
+:is([data-theme=dark],[data-theme=black]) :is(button,a,input):focus-visible,
+:is([data-theme=dark],[data-theme=black]) .group-picker:focus-within{outline-color:var(--focus)}
+:is([data-theme=dark],[data-theme=black]) .hero{background:radial-gradient(ellipse at 86% 38%,#65402a,#241710 64%);color:#fffaf4}
+:is([data-theme=dark],[data-theme=black]) .hero::before{
   background-image:linear-gradient(90deg,#291a12 7%,#291a12 29%,#3b281b50 72%),var(--campus);
   filter:grayscale(1) sepia(.8) brightness(.72);
 }
-[data-theme=dark] .hero-date{border-color:#c88f605f;color:#ffdbb7}
-[data-theme=dark] .hero p{color:#e7d8ca}
-[data-theme=dark] :is(.views,.upcoming,.side-icon,.message button){background:var(--warm-panel)}
-[data-theme=dark] .upcoming{border-color:#5c3f2e}
-[data-theme=dark] .upcoming .side-icon{background:var(--warm-hover)}
-[data-theme=dark] .day[aria-pressed=true]{background:var(--dark);border-color:#ac7757;color:#f5ddca}
-[data-theme=dark] .day[aria-current=date]:not([aria-pressed=true]){border-color:#bd8a62}
-[data-theme=dark] .day.busy::after{background:var(--green)}
-[data-theme=dark] .lesson{--accent:#9b7964;--tag:#36281f;--tag-text:#f1d7c0}
-[data-theme=dark] .lesson.lecture{--accent:#b895aa;--tag:#3a2b36;--tag-text:#f3d7e9}
-[data-theme=dark] .lesson.practice{--accent:#d19a67;--tag:#432e1f;--tag-text:#ffdab5}
-[data-theme=dark] .lesson.lab{--accent:#df8769;--tag:#492820;--tag-text:#ffd4c3}
-[data-theme=dark] .lesson.exam{--accent:#c5ad70;--tag:#3b321f;--tag-text:#f5e0aa}
+:is([data-theme=dark],[data-theme=black]) .hero-date{border-color:#c88f605f;color:#ffdbb7}
+:is([data-theme=dark],[data-theme=black]) .hero p{color:#e7d8ca}
+:is([data-theme=dark],[data-theme=black]) :is(.views,.upcoming,.side-icon,.message button){background:var(--warm-panel)}
+:is([data-theme=dark],[data-theme=black]) .upcoming{border-color:#5c3f2e}
+:is([data-theme=dark],[data-theme=black]) .upcoming .side-icon{background:var(--warm-hover)}
+:is([data-theme=dark],[data-theme=black]) .day[aria-pressed=true]{background:var(--dark);border-color:#ac7757;color:#f5ddca}
+:is([data-theme=dark],[data-theme=black]) .day[aria-current=date]:not([aria-pressed=true]){border-color:#bd8a62}
+:is([data-theme=dark],[data-theme=black]) .day.busy::after{background:var(--green)}
+:is([data-theme=dark],[data-theme=black]) .lesson{--accent:#9b7964;--tag:#36281f;--tag-text:#f1d7c0}
+:is([data-theme=dark],[data-theme=black]) .lesson.lecture{--accent:#b895aa;--tag:#3a2b36;--tag-text:#f3d7e9}
+:is([data-theme=dark],[data-theme=black]) .lesson.practice{--accent:#d19a67;--tag:#432e1f;--tag-text:#ffdab5}
+:is([data-theme=dark],[data-theme=black]) .lesson.lab{--accent:#df8769;--tag:#492820;--tag-text:#ffd4c3}
+:is([data-theme=dark],[data-theme=black]) .lesson.exam{--accent:#c5ad70;--tag:#3b321f;--tag-text:#f5e0aa}
 
 :root{--live-panel:#f3f8ec;--track:#d5e4cd}
-[data-theme=dark]{--live-panel:#38271c;--track:#604533}
+:is([data-theme=dark],[data-theme=black]){--live-panel:#38271c;--track:#604533}
 .dashboard :is(.lesson,.upcoming).is-current{border-color:var(--green);background:var(--live-panel)}
 .upcoming.is-current{border-left-width:4px;padding-left:13px}
 .lesson-progress{grid-column:1/-1;min-width:0}
@@ -289,9 +289,10 @@ body{padding-bottom:var(--tg-content-safe-area-inset-bottom,0px)}
 }
 .schedule-menu[open]{display:flex;flex-direction:column;overflow-y:auto;animation:menu-slide .2s ease-out}
 .schedule-menu > *{flex-shrink:0}
-.menu-art{margin-top:auto;padding-top:24px;pointer-events:none;isolation:isolate}
+.menu-art{margin-top:auto;padding-top:24px;pointer-events:none}
 .menu-art img{display:block;width:100%;height:auto;border-radius:7px;mix-blend-mode:multiply;opacity:.6}
-[data-theme=dark] .menu-art img{filter:invert(1) sepia(.4);mix-blend-mode:screen;opacity:.54}
+[data-theme=dark] .menu-art img{filter:invert(1) brightness(.53) sepia(1) saturate(3);mix-blend-mode:screen;opacity:.58}
+[data-theme=black] .menu-art img{filter:invert(1) grayscale(1);mix-blend-mode:screen;opacity:.48}
 .schedule-menu::backdrop{background:#11171280}
 body:has(.schedule-menu[open]){overflow:hidden}
 @keyframes menu-slide{from{transform:translateX(-100%)}to{transform:translateX(0)}}
@@ -341,14 +342,14 @@ body:has(.schedule-menu[open]){overflow:hidden}
   --orb:#fff0bd;--halo:#ffdf8a80;
   background:linear-gradient(108deg,var(--sky-left) 22%,var(--sky-middle) 58%,var(--sky-right));
 }
-[data-theme=dark] .hero.idle{
+:is([data-theme=dark],[data-theme=black]) .hero.idle{
   --sky-left:#2b1b14;--sky-middle:#583625;--sky-right:#ae7850;--oil:#2a1b16;--hill:#70513c;
 }
 .hero.idle.night{
   --sky-left:#142e2e;--sky-middle:#244142;--sky-right:#456362;--oil:#172e2f;--hill:#374d48;
   --orb:#fff6db;--halo:#d3e1c761;
 }
-[data-theme=dark] .hero.idle.night{
+:is([data-theme=dark],[data-theme=black]) .hero.idle.night{
   --sky-left:#211816;--sky-middle:#392924;--sky-right:#5a4c45;--oil:#211818;--hill:#4b3a32;
 }
 .hero.idle::before{display:none}
@@ -448,6 +449,31 @@ body:has(.schedule-menu[open]){overflow:hidden}
 .wallet-copy code{font-size:.875rem;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .wallet-feedback{color:var(--green);font-size:.8125rem;font-weight:750}
 @media(max-width:540px){.about-page{margin-top:14px;gap:17px}.about-intro{padding:12px}.about-feature{padding:11px}}
+
+:root[data-theme=black]{
+  --ink:#f5f5f5;--muted:#bcbcbc;--paper:#000;--surface:#141414;--line:#343434;
+  --dark:#262626;--green:#ededed;--lime:#fff;--warm-panel:#1b1b1b;--warm-hover:#292929;
+  --focus:#dedede;--live-panel:#202020;--track:#393939;
+}
+[data-theme=black] .top{background:#0b0b0b}
+[data-theme=black] .brand-icon{border-color:#5a5a5a;background:linear-gradient(145deg,#ededed,#ababab)}
+[data-theme=black] .hero{background:radial-gradient(ellipse at 86% 38%,#363636,#0b0b0b 64%);color:var(--ink)}
+[data-theme=black] .hero::before{
+  background-image:linear-gradient(90deg,#0b0b0b 7%,#0b0b0b 29%,#24242450 72%),var(--campus);
+  filter:grayscale(1) brightness(.65);
+}
+[data-theme=black] .hero.idle{
+  --sky-left:#080808;--sky-middle:#222;--sky-right:#565656;--oil:#121212;--hill:#393939;
+  background:linear-gradient(108deg,var(--sky-left) 22%,var(--sky-middle) 58%,var(--sky-right));
+}
+[data-theme=black] .hero.idle.night{--sky-left:#080808;--sky-middle:#161616;--sky-right:#3c3c3c;--hill:#2b2b2b}
+[data-theme=black] .hero-date{border-color:#ffffff45;color:var(--ink)}
+[data-theme=black] .hero p,[data-theme=black] .first-lesson span{color:#ddd}
+[data-theme=black] .first-lesson{background:#141414b0;border-color:#ffffff45;color:var(--ink)}
+[data-theme=black] .upcoming,[data-theme=black] .day[aria-pressed=true]{border-color:#595959}
+[data-theme=black] .day[aria-pressed=true]{color:var(--ink)}
+[data-theme=black] .day[aria-current=date]:not([aria-pressed=true]){border-color:#818181}
+[data-theme=black] .lesson,[data-theme=black] .lesson:is(.lecture,.practice,.lab,.exam){--accent:#969696;--tag:#282828;--tag-text:#eee}
 </style>
   <script defer src="https://telegram.org/js/telegram-web-app.js?vshn=2"></script>
 </head>
@@ -461,7 +487,7 @@ body:has(.schedule-menu[open]){overflow:hidden}
       </a>
       <div class="top-actions">
         <a class="source-link" href="https://qr.agni-rt.ru/schedule/" target="_blank" rel="noopener" aria-label="Источник ВШН" data-tail="external"><span>Источник ВШН</span></a>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Тёмная тема" aria-pressed="false" data-icon="moon"></button>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Светлая тема" data-icon="sun"></button>
       </div>
     </div>
   </header>
@@ -645,6 +671,7 @@ body:has(.schedule-menu[open]){overflow:hidden}
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5"/>',
   moon: '<path d="M20.9 13.4A8.9 8.9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/>',
+  oil: '<path d="M12 2.8c-2.7 4.5-6 7.3-6 11a6 6 0 0 0 12 0c0-3.7-3.3-6.5-6-11Z"/><path d="M9 15.5a3 3 0 0 0 2 2.3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   pin: '<path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/>'
 };
@@ -693,18 +720,27 @@ const groupStorageKey = 'schedule-group';
 const themeButton = $('theme-toggle');
 const savedTheme = getSaved('theme');
 const themeStorageKey = 'schedule-theme';
+const themes = [
+  {id:'light',label:'Светлая',icon:'sun',color:'#13372e'},
+  {id:'black',label:'Чёрная',icon:'moon',color:'#000000'},
+  {id:'dark',label:'Коричневая',icon:'oil',color:'#15110e'}
+];
+const validTheme = id => themes.some(theme => theme.id === id);
 let themeChanged = false;
-function setTheme(theme) {
-  const dark = theme === 'dark';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  themeButton.setAttribute('aria-pressed',String(dark));
-  themeButton.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
-  themeButton.innerHTML = icon(dark ? 'sun' : 'moon');
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#15110e' : '#13372e';
+function setTheme(id) {
+  const index = Math.max(0,themes.findIndex(theme => theme.id === id));
+  const theme = themes[index];
+  const next = themes[(index + 1) % themes.length];
+  document.documentElement.dataset.theme = theme.id;
+  themeButton.title = `${theme.label} тема. Следующая — ${next.label.toLowerCase()}.`;
+  themeButton.setAttribute('aria-label',themeButton.title);
+  themeButton.innerHTML = icon(theme.icon);
+  document.querySelector('meta[name="theme-color"]').content = theme.color;
 }
 setTheme(savedTheme);
 themeButton.addEventListener('click', () => {
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  const index = themes.findIndex(theme => theme.id === document.documentElement.dataset.theme);
+  const theme = themes[(index + 1) % themes.length].id;
   themeChanged = true;
   setTheme(theme);
   save('theme',theme);
@@ -1292,11 +1328,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (telegram.isVersionAtLeast?.('9.0') && telegram.DeviceStorage) telegramStores.push(telegram.DeviceStorage);
   if (themeChanged) {
     for (const storage of telegramStores) storage.setItem(themeStorageKey,document.documentElement.dataset.theme);
-  } else if (savedTheme !== 'light' && savedTheme !== 'dark') {
+  } else if (!validTheme(savedTheme)) {
     let themeRestored = false;
     for (const storage of telegramStores) {
       storage.getItem(themeStorageKey,(error,theme) => {
-        if (error || themeChanged || themeRestored || (theme !== 'light' && theme !== 'dark')) return;
+        if (error || themeChanged || themeRestored || !validTheme(theme)) return;
         themeRestored = true;
         setTheme(theme);
         save('theme',theme);

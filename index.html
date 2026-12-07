@@ -306,6 +306,9 @@ body:has(.schedule-menu[open]){overflow:hidden}
 .notification-settings{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
 .notification-settings p{margin:0;font-size:.875rem;line-height:1.45}
 .notification-settings button{border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--green);background:var(--surface);font-weight:750}
+.notifications-format{display:flex;align-items:flex-start;gap:8px;padding-block:5px;font-size:.875rem;cursor:pointer}
+.notifications-format input{accent-color:var(--green);margin-top:3px;flex:none}
+.notifications-format small{display:block;color:var(--muted);margin-top:3px}
 .hero-carousel{margin-top:27px}
 .hero-slides{
   display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;overscroll-behavior-x:contain;
@@ -476,6 +479,10 @@ body:has(.schedule-menu[open]){overflow:hidden}
     <section class="notification-settings" id="notification-settings" aria-label="Уведомления" hidden>
       <p>Бот напомнит о первой паре за 1,5 часа и сообщит об изменениях расписания.</p>
       <p id="notification-status" role="status"></p>
+      <label id="notifications-format" class="notifications-format" hidden>
+        <input id="notifications-full-day" type="checkbox">
+        <span><strong>Всё расписание на день</strong><small>Показывать все пары в утреннем сообщении.</small></span>
+      </label>
       <button type="button" id="notifications-on" hidden></button>
       <button type="button" id="notifications-off" hidden>Отключить уведомления</button>
     </section>
@@ -888,18 +895,24 @@ const notificationSettings = $('notification-settings');
 const notificationStatus = $('notification-status');
 const notificationsOn = $('notifications-on');
 const notificationsOff = $('notifications-off');
+const notificationsFormat = $('notifications-format');
+const fullDayInput = $('notifications-full-day');
 notificationButton.hidden = !notificationApi;
 let notificationBusy = false;
-async function updateNotification(action,selectedGroup = group) {
+async function updateNotification(action) {
   if (notificationBusy) return;
   const telegram = window.Telegram?.WebApp;
-  notificationsOn.hidden = true;
-  notificationsOff.hidden = true;
+  if (action !== 'format') {
+    notificationsOn.hidden = true;
+    notificationsOff.hidden = true;
+    notificationsFormat.hidden = true;
+  }
   if (!telegram?.initData) {
     notificationStatus.textContent = 'Откройте расписание через @agtuHSPbot, чтобы включить уведомления.';
     return;
   }
   notificationBusy = true;
+  fullDayInput.disabled = true;
   notificationStatus.textContent = 'Проверяем подписку…';
   try {
     if (action === 'on' && telegram.requestWriteAccess) {
@@ -912,7 +925,7 @@ async function updateNotification(action,selectedGroup = group) {
     }
     const response = await fetch(notificationApi,{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({initData:telegram.initData,action,group:selectedGroup}),
+      body:JSON.stringify({initData:telegram.initData,action,group,fullDay:fullDayInput.checked}),
       signal:AbortSignal.timeout(12000)
     });
     if (response.status === 401) {
@@ -920,15 +933,19 @@ async function updateNotification(action,selectedGroup = group) {
       return;
     }
     if (!response.ok) throw new Error();
-    const {group:subscribed} = await response.json();
+    const {group:subscribed,fullDay} = await response.json();
     notificationStatus.textContent = subscribed ? `Уведомления включены для группы ${subscribed}.` : 'Уведомления выключены.';
     notificationsOn.textContent = subscribed ? `Переключить на ${group}` : `Включить для группы ${group}`;
     notificationsOn.hidden = subscribed === group;
     notificationsOff.hidden = !subscribed;
+    fullDayInput.checked = fullDay === true;
+    notificationsFormat.hidden = !subscribed;
   } catch {
+    if (action === 'format') fullDayInput.checked = !fullDayInput.checked;
     notificationStatus.textContent = 'Не удалось связаться с сервисом уведомлений. Попробуйте ещё раз.';
   } finally {
     notificationBusy = false;
+    fullDayInput.disabled = false;
   }
 }
 notificationButton.addEventListener('click',() => {
@@ -942,6 +959,7 @@ menu.addEventListener('close',() => {
 });
 notificationsOn.addEventListener('click',() => updateNotification('on'));
 notificationsOff.addEventListener('click',() => updateNotification('off'));
+fullDayInput.addEventListener('change',() => updateNotification('format'));
 
 const slides = $('hero-slides');
 const slideButtons = [...document.querySelectorAll('.hero-pagination button')];

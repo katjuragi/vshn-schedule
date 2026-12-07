@@ -53,7 +53,24 @@ def next_first_lessons(data, now):
             details = sorted({describe(tuple(item.get(key, '') for key in PROJECTION))
                               for start, item in timed if start == first})
             text = 'Доброе утро! Первая пара группы ' + group + ' сегодня:\n' + '\n'.join(details)
-            options.setdefault(iso, {})[group] = [at, text[:2500]]
+            lessons = set()
+            for start, item in timed:
+                slot = start.strftime('%H:%M')
+                if end := parse_start(item.get('end_time', '')):
+                    slot += '–' + end.strftime('%H:%M')
+                title = item.get('discipline') or 'Занятие'
+                room = item.get('room', '').split()
+                lessons.add((slot, title, room[0] if room else '', item.get('note', '')))
+            header = f'Доброе утро! Расписание группы {group} на {day:%d.%m}.\n\n'
+            lines = [' · '.join(part for part in lesson if part) for lesson in sorted(lessons)]
+            full = header + '\n'.join(lines)
+            # Keep each lesson represented if an unusually long day reaches Telegram's message limit.
+            if len(full.encode('utf-16-le')) // 2 > 4000:
+                limit = max(1, (4000 - len(header)) // len(lines) - 1)
+                full = header + '\n'.join(
+                    line.encode('utf-16-le')[:(limit - 1) * 2].decode('utf-16-le', 'ignore') + '…'
+                    if len(line.encode('utf-16-le')) // 2 > limit else line for line in lines)
+            options.setdefault(iso, {})[group] = [at, text[:2500], full]
     return options
 
 

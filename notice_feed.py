@@ -2,11 +2,13 @@
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from hashlib import sha256
+from html import escape
 import json
 from pathlib import Path
 
 PROJECTION = ('date', 'start_time', 'end_time', 'discipline', 'room', 'address', 'lesson_type', 'teacher')
 RETENTION = 6 * 3600
+WEEKDAYS = ('Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье')
 
 
 def notice_rows(entry, today):
@@ -34,6 +36,44 @@ def changes_for_group(old, new, group, today):
     return sorted(removed), sorted(added)
 
 
+def lesson_card(item, start):
+    slot = start.strftime('%H:%M')
+    if end := parse_start(item.get('end_time', '')):
+        slot += '–' + end.strftime('%H:%M')
+    title = item.get('discipline') or 'Занятие'
+    details = [item.get('lesson_type'), item.get('teacher')]
+    if item.get('room'):
+        details.append('Аудитория: ' + item['room'])
+    details.append(item.get('note'))
+    return slot, title, '\n'.join(filter(None, details))
+
+
+def truncate(text, limit):
+    encoded = text.encode('utf-16-le')
+    if len(encoded) <= limit * 2:
+        return text
+    return encoded[:(limit - 1) * 2].decode('utf-16-le', 'ignore') + '…'
+
+
+def morning_message(group, day, cards, greeting):
+    september = date(day.year - (day.month < 9), 9, 1)
+    first_monday = september - timedelta(days=september.weekday())
+    week = (day - first_monday).days // 7 + 1
+    heading = f'{WEEKDAYS[day.weekday()]} {day:%d.%m.%Y}'
+    plain_header = f'🛢️ Учебная неделя №{week}\n{greeting}\n\n{heading}\n{group}\n\n'
+    header = f'🛢️ Учебная неделя №{week}\n{greeting}\n\n<b>{heading}</b>\n{escape(group, quote=False)}\n\n'
+    budget = (4096 - len(plain_header.encode('utf-16-le')) // 2) // len(cards)
+    blocks = []
+    for slot, title, details in cards:
+        title = truncate(title, max(1, budget - len(slot) - 4))
+        lines = [f'<b>{slot}</b>', f'<b>{escape(title, quote=False)}</b>']
+        remaining = budget - len(slot) - len(title.encode('utf-16-le')) // 2 - 4
+        if details and remaining > 0:
+            lines.append(escape(truncate(details, remaining), quote=False))
+        blocks.append('<blockquote>' + '\n'.join(lines) + '</blockquote>')
+    return header + '\n\n'.join(blocks)
+
+
 def next_first_lessons(data, now):
     today = now.date()
     options = {}
@@ -50,27 +90,11 @@ def next_first_lessons(data, now):
                 continue
             first = min(start for start, _ in timed)
             at = int(datetime.combine(day, first, tzinfo=now.tzinfo).timestamp())
-            details = sorted({describe(tuple(item.get(key, '') for key in PROJECTION))
-                              for start, item in timed if start == first})
-            text = 'Доброе утро! Первая пара группы ' + group + ' сегодня:\n' + '\n'.join(details)
-            lessons = set()
-            for start, item in timed:
-                slot = start.strftime('%H:%M')
-                if end := parse_start(item.get('end_time', '')):
-                    slot += '–' + end.strftime('%H:%M')
-                title = item.get('discipline') or 'Занятие'
-                room = item.get('room', '').split()
-                lessons.add((slot, title, room[0] if room else '', item.get('note', '')))
-            header = f'Доброе утро! Расписание группы {group} на {day:%d.%m}.\n\n'
-            lines = [' · '.join(part for part in lesson if part) for lesson in sorted(lessons)]
-            full = header + '\n'.join(lines)
-            # Keep each lesson represented if an unusually long day reaches Telegram's message limit.
-            if len(full.encode('utf-16-le')) // 2 > 4000:
-                limit = max(1, (4000 - len(header)) // len(lines) - 1)
-                full = header + '\n'.join(
-                    line.encode('utf-16-le')[:(limit - 1) * 2].decode('utf-16-le', 'ignore') + '…'
-                    if len(line.encode('utf-16-le')) // 2 > limit else line for line in lines)
-            options.setdefault(iso, {})[group] = [at, text[:2500], full]
+            first_cards = sorted({lesson_card(item, start) for start, item in timed if start == first})
+            all_cards = sorted({lesson_card(item, start) for start, item in timed})
+            text = morning_message(group, day, first_cards, 'Доброе утро! Первая пара сегодня')
+            full = morning_message(group, day, all_cards, 'Доброе утро!')
+            options.setdefault(iso, {})[group] = [at, text, full]
     return options
 
 

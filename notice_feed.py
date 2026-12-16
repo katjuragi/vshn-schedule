@@ -16,13 +16,6 @@ def notice_rows(entry, today):
             if item.get('date', '') >= today}
 
 
-def describe(row):
-    day, start, _, title, room, address, kind, teacher = row
-    when = date.fromisoformat(day).strftime('%d.%m')
-    where = ', '.join(part for part in (room, address) if part)
-    return ' · '.join(part for part in (f'{when} {start}'.strip(), title, where, kind, teacher) if part)
-
-
 def changes_for_group(old, new, group, today):
     removed, added = set(), set()
     for week, groups in new['weeks'].items():
@@ -37,8 +30,8 @@ def changes_for_group(old, new, group, today):
 
 
 def lesson_card(item, start):
-    slot = start.strftime('%H:%M')
-    if end := parse_start(item.get('end_time', '')):
+    slot = start.strftime('%H:%M') if start else 'Время не указано'
+    if start and (end := parse_start(item.get('end_time', ''))):
         slot += '–' + end.strftime('%H:%M')
     title = item.get('discipline') or 'Занятие'
     details = [item.get('lesson_type'), item.get('teacher')]
@@ -55,6 +48,20 @@ def truncate(text, limit):
     return encoded[:(limit - 1) * 2].decode('utf-16-le', 'ignore') + '…'
 
 
+def lesson_blocks(cards, surrounding_text):
+    budget = (4096 - len(surrounding_text.encode('utf-16-le')) // 2) // len(cards)
+    blocks = []
+    for slot, title, details in cards:
+        available = budget - len(slot.encode('utf-16-le')) // 2 - 4
+        title = truncate(title, max(1, available))
+        lines = [f'<b>{escape(slot, quote=False)}</b>', f'<b>{escape(title, quote=False)}</b>']
+        remaining = available - len(title.encode('utf-16-le')) // 2
+        if details and remaining > 0:
+            lines.append(escape(truncate(details, remaining), quote=False))
+        blocks.append('<blockquote>' + '\n'.join(lines) + '</blockquote>')
+    return '\n\n'.join(blocks)
+
+
 def morning_message(group, day, cards, greeting):
     september = date(day.year - (day.month < 9), 9, 1)
     first_monday = september - timedelta(days=september.weekday())
@@ -62,16 +69,28 @@ def morning_message(group, day, cards, greeting):
     heading = f'{WEEKDAYS[day.weekday()]} {day:%d.%m.%Y}'
     plain_header = f'🛢️ Учебная неделя №{week}\n{greeting}\n\n{heading}\n{group}\n\n'
     header = f'🛢️ Учебная неделя №{week}\n{greeting}\n\n<b>{heading}</b>\n{escape(group, quote=False)}\n\n'
-    budget = (4096 - len(plain_header.encode('utf-16-le')) // 2) // len(cards)
-    blocks = []
-    for slot, title, details in cards:
-        title = truncate(title, max(1, budget - len(slot) - 4))
-        lines = [f'<b>{slot}</b>', f'<b>{escape(title, quote=False)}</b>']
-        remaining = budget - len(slot) - len(title.encode('utf-16-le')) // 2 - 4
-        if details and remaining > 0:
-            lines.append(escape(truncate(details, remaining), quote=False))
-        blocks.append('<blockquote>' + '\n'.join(lines) + '</blockquote>')
-    return header + '\n\n'.join(blocks)
+    return header + lesson_blocks(cards, plain_header)
+
+
+def change_message(group, removed, added):
+    changes = [(row, '➖ Убрали') for row in removed]
+    changes.extend((row, '➕ Добавили') for row in added)
+    changes.sort(key=lambda change: change[0][:2])
+    cards = []
+    for row, label in changes[:8]:
+        item = dict(zip(PROJECTION, row))
+        day = date.fromisoformat(item['date'])
+        slot, title, details = lesson_card(item, parse_start(item['start_time']))
+        details = '\n'.join(filter(None, (details, item['address'])))
+        cards.append((f'{label} · {day:%d.%m.%Y}\n{slot}', title, details))
+    heading = '🛢️ Изменилось расписание'
+    group_line = f'Группа {group}\n\n'
+    footer = f'\n\nЕщё изменений: {len(changes) - 8}' if len(changes) > 8 else ''
+    return (
+        f'<b>{heading}</b>\n{escape(group_line, quote=False)}'
+        + lesson_blocks(cards, f'{heading}\n{group_line}{footer}')
+        + footer
+    )
 
 
 def next_first_lessons(data, now):
@@ -118,14 +137,9 @@ def create_feed(old, new, prior, now, initial=False):
             removed, added = changes_for_group(old, new, group, now.date().isoformat())
             if not removed and not added:
                 continue
-            lines = [f'Убрали: {describe(row)}' for row in removed]
-            lines.extend(f'Добавили: {describe(row)}' for row in added)
             payload = json.dumps([epoch, removed, added], ensure_ascii=False).encode()
             identifier = sha256(payload).hexdigest()[:24]
-            text = f'Изменилось расписание группы {group}:\n' + '\n'.join(lines[:8])
-            if len(lines) > 8:
-                text += f'\nИ ещё изменений: {len(lines) - 8}.'
-            events[group].append([identifier, epoch, text[:2450]])
+            events[group].append([identifier, epoch, change_message(group, removed, added)])
     return {'groups': new['groups'], 'first': next_first_lessons(new, now), 'changes': dict(events)}
 
 

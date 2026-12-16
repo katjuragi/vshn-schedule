@@ -9,6 +9,7 @@ from pathlib import Path
 PROJECTION = ('date', 'start_time', 'end_time', 'discipline', 'room', 'address', 'lesson_type', 'teacher')
 RETENTION = 6 * 3600
 WEEKDAYS = ('Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье')
+LESSON_SLOTS = json.loads(Path(__file__).with_name('lesson-slots.json').read_text(encoding='utf-8'))
 
 
 def notice_rows(entry, today):
@@ -103,7 +104,8 @@ def next_first_lessons(data, now):
         for group, entry in data['weeks'].get(weekday, {}).items():
             if group not in data['groups']:
                 continue
-            timed = [(start, item) for item in entry['items'] if item.get('date') == iso
+            lessons = [item for item in entry['items'] if item.get('date') == iso]
+            timed = [(start, item) for item in lessons
                      if (start := parse_start(item.get('start_time', '')))]
             if not timed:
                 continue
@@ -111,8 +113,18 @@ def next_first_lessons(data, now):
             at = int(datetime.combine(day, first, tzinfo=now.tzinfo).timestamp())
             first_cards = sorted({lesson_card(item, start) for start, item in timed if start == first})
             all_cards = sorted({lesson_card(item, start) for start, item in timed})
-            text = morning_message(group, day, first_cards, 'Доброе утро! Первая пара сегодня')
-            full = morning_message(group, day, all_cards, 'Доброе утро!')
+            intervals = [(start, parse_start(item.get('end_time', ''))) for start, item in timed]
+            windows = []
+            if len(timed) == len(lessons) and all(end and start < end for start, end in intervals):
+                last_start = max(start for start, _ in intervals)
+                for number, (from_time, to_time) in enumerate(LESSON_SLOTS, start=1):
+                    start, end = parse_start(from_time), parse_start(to_time)
+                    if end <= last_start and not any(a < end and b > start for a, b in intervals):
+                        windows.append((f'{from_time}–{to_time}', 'Окно', f'{number} пара'))
+            before_first = [card for card in windows if card[0][:5] < first.strftime('%H:%M')]
+            greeting = f'Доброе утро! Первая пара сегодня в {first:%H:%M}'
+            text = morning_message(group, day, before_first + first_cards, greeting)
+            full = morning_message(group, day, sorted(all_cards + windows), 'Доброе утро!')
             options.setdefault(iso, {})[group] = [at, text, full]
     return options
 
@@ -120,7 +132,7 @@ def next_first_lessons(data, now):
 def parse_start(value):
     try:
         return datetime.strptime(value, '%H:%M').time()
-    except ValueError:
+    except (TypeError, ValueError):
         return None
 
 

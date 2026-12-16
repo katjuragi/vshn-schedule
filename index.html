@@ -181,6 +181,10 @@ svg{display:block;width:19px;height:19px;flex:none}
 .lesson.exam{--accent:#a875a7;--tag:#f3e8f4;--tag-text:#734777}
 .lesson-time{display:grid;align-content:start;gap:2px;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .lesson-time span{white-space:nowrap}.lesson-time b{color:var(--ink);font-size:1.2rem;letter-spacing:-.045em;line-height:1.2}
+.lesson.lesson-window{grid-template-columns:clamp(54px,10vw,90px) minmax(0,1fr);align-items:center;border:1px dashed var(--muted);background:var(--paper)}
+.lesson-window .lesson-time b{color:var(--muted)}
+.window-label{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.window-label svg{width:16px;height:16px}
 .lesson-main,.room{min-width:0;overflow-wrap:anywhere}
 .lesson h3{font-size:1rem;font-weight:800;margin:0;line-height:1.3}
 .lesson .teacher,.note{color:var(--muted);font-size:.875rem;margin:4px 0 0;line-height:1.36}
@@ -1080,6 +1084,7 @@ const shortType = {
 };
 const lessonTimestamp = (date,time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time ?? '')
   ? Date.parse(`${date}T${time}:00+03:00`) : NaN;
+const lessonSlots = [["08:30","10:00"],["10:10","11:40"],["12:00","13:30"],["13:40","15:10"],["15:20","16:50"],["17:00","18:30"],["18:30","20:00"],["20:10","21:40"]];
 const lessonRunning = (item,now) => item.start <= now && now < item.end;
 function durationText(ms) {
   const minutes = Math.ceil(ms / 60000);
@@ -1104,6 +1109,24 @@ function lessonCard(item) {
     ${roomLabel || item.address ? `<div class="room">${roomLabel ? `<b title="${escape(item.room)}">${icon('pin')}${escape(roomLabel)}</b>` : ''}${item.address ? `<small>${escape(item.address)}</small>` : ''}</div>` : ''}
     ${timed ? progress('Идёт сейчас') : ''}
   </article>`;
+}
+function lessonList(items) {
+  const cards = items.map(item => [item.start_time || '',lessonCard(item)]);
+  if (!teacherMode && items.length && items.every(item => item.start < item.end)) {
+    const date = items[0].date;
+    const lastStart = items.at(-1).start;
+    for (const [index,[from,to]] of lessonSlots.entries()) {
+      const start = lessonTimestamp(date,from);
+      const end = lessonTimestamp(date,to);
+      if (end > lastStart || items.some(item => item.start < end && item.end > start)) continue;
+      cards.push([from,`<article class="lesson lesson-window">
+        <div class="lesson-time"><b>${from}</b><span>до ${to}</span><span>${index + 1} пара</span></div>
+        <div class="window-label">${icon('clock')}<h3>Окно</h3></div>
+      </article>`]);
+    }
+    cards.sort((a,b) => a[0].localeCompare(b[0]));
+  }
+  return `<div class="lesson-stack">${cards.map(([,card]) => card).join('')}</div>`;
 }
 let clockItems = [];
 let clockDay;
@@ -1248,9 +1271,9 @@ function render() {
   if (teacherMode && !teacher && snapshot) status = message('Выберите преподавателя','Введите фамилию или выберите имя из списка.');
   $('schedule-message').innerHTML = status;
   $('retry')?.addEventListener('click',refreshSchedule);
-  if (view === 'day') list.innerHTML = `<div class="lesson-stack">${relevant.map(lessonCard).join('')}</div>`;
+  if (view === 'day') list.innerHTML = lessonList(relevant);
   else list.innerHTML = days.filter(iso => items.some(item => item.date === iso)).map(iso =>
-    `<section class="week-day"><h3 class="day-heading">${longDay(iso)}</h3><div class="lesson-stack">${items.filter(item => item.date === iso).map(lessonCard).join('')}</div></section>`
+    `<section class="week-day"><h3 class="day-heading">${longDay(iso)}</h3>${lessonList(items.filter(item => item.date === iso))}</section>`
   ).join('');
   updateLessonClock();
 }
